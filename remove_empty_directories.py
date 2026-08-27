@@ -14,7 +14,11 @@ NT_CACHE_FILES = {
     'Thumbs.db'
 }
 
-def _listdir(path: str):
+CACHE_FILES = NT_CACHE_FILES
+
+type Item = tuple[str, str]
+
+def _listdir(path: str) -> list[Item]:
     return [(name, os.path.join(path, name)) for name in os.listdir(path)]
 
 def _try_remove_file(path: str):
@@ -36,16 +40,31 @@ def try_remove_empty_directory(root: str, include_self: bool):
         except FileNotFoundError:
             return True
 
-        if sum(int(not try_remove_empty_directory(x[1], True)) for x in items if os.path.isdir(x[1])):
+        has_linked = False
+        dirs_items: list[Item] = []
+        files_items: list[Item] = []
+        for item in items:
+            if os.path.islink(item[1]) or os.path.isjunction(item[1]):
+                has_linked = True
+            elif os.path.isfile(item[1]):
+                files_items.append(item)
+            elif os.path.isdir(item[1]):
+                dirs_items.append(item)
+
+        # clean child before any return
+        if sum(int(not try_remove_empty_directory(x[1], True)) for x in dirs_items):
             return False
 
-        files_items = [x for x in items if os.path.isfile(x[1])]
-        files_names = {x[0] for x in files_items}
-        if (NT_CACHE_FILES & files_names) != files_names: # all files are cache files
-            return False
+        if has_linked:
+            return False # deny if any linked nodes exists.
 
-        if sum(int(not _try_remove_file(x[1])) for x in files_items):
-            return False
+        if files_items:
+            files_names = {x[0] for x in files_items}
+            if (CACHE_FILES & files_names) != files_names: # all files are cache files
+                return False
+
+            if sum(int(not _try_remove_file(x[1])) for x in files_items):
+                return False
 
         if include_self and not os.listdir(root):
             try:
