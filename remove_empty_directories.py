@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 #
 # Copyright (c) 2020~2999 - Cologler <skyoflw@gmail.com>
 # ----------
@@ -22,7 +21,7 @@ def _try_remove_file(path: str):
     with suppress(PermissionError):
         with suppress(FileNotFoundError):
             os.remove(path)
-            print('removed %s' % path)
+            print(f'removed {path}')
         return True
     return False
 
@@ -52,10 +51,10 @@ def try_remove_empty_directory(root: str, include_self: bool):
             try:
                 with suppress(FileNotFoundError):
                     os.rmdir(root)
-                    print('removed %s' % root)
+                    print(f'removed {root}')
                 return True
             except OSError as e:
-                print('removing %s catch %s' % (root, e))
+                print(f'removing {root} catch {e}')
 
     return False
 
@@ -67,7 +66,7 @@ def main(argv=None):
 
     if not args or args[0].lower() in ('--help', '-h', '-?'):
         # print help
-        print('usage: %s <directory>' % argv[0])
+        print(f'usage: {argv[0]} <directory>')
 
     elif len(args) > 1:
         # print error
