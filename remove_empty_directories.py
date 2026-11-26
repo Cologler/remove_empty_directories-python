@@ -34,6 +34,10 @@ def try_remove_empty_directory(root: str, include_self: bool):
     try remove empty directory.
     '''
 
+    # Syncthing requires this marker even when its directory is empty.
+    if os.path.basename(os.path.abspath(root)) == '.stfolder':
+        return False
+
     with suppress(PermissionError): # raise when call os.listdir(...)
         try:
             items = _listdir(root)
